@@ -8,7 +8,7 @@ import { creerSynchro } from "./synchro.js";
 import {
   CATEGORIES, CLASSEMENTS, CLASSEMENT_PAR_DEFAUT, ORDRE_CHOIX_STATUT, STATUT_PAR_DEFAUT, TITRE_CARNET, classerRecettes, formaterDuree, formaterModification,
   formaterSource, grouperIngredients, infosStatut, ingredientsPour, lireStatut, majuscule, modifier, nombrePersonnes,
-  partiesIngredient, recetteEnTexte, trierParPage, valeurActuelle,
+  partiesIngredient, recetteEnTexte, texteAlternatives, trierParPage, valeurActuelle,
 } from "./recette.js";
 import {
   agregerListe, ajouterALaListe, cocherArticle, cocherArticles, construireListe, listeAgregeeEnTexte, listeEnTexte,
@@ -20,7 +20,7 @@ import {
   verifierEnvoi,
 } from "./envoi.js";
 
-const VERSION = "0.34.2";
+const VERSION = "0.35.0";
 const DEPOT_PAR_DEFAUT = { proprietaire: "Alex-Leclercq", depot: "CuiCui-Recettes" };
 
 // Thème : clair par défaut, comme la maquette ; sombre au choix dans les Réglages (retenu sur le téléphone).
@@ -1441,12 +1441,15 @@ async function vueRecette(id) {
       el("section", {},
         groupe.nom && el("h4", {}, String(groupe.nom)),
         el("ul", { class: "ingredients" }, groupe.ingredients.map((ingredient) => {
-          // Deux colonnes : la quantité (en terre cuite), puis le nom et, dessous, la précision.
+          // Deux colonnes : la quantité (en terre cuite), puis le nom et, dessous, la précision
+          // et les ingrédients de remplacement (« ⇄ ou ricotta, sérac ou brousse »).
           const parties = partiesIngredient(ingredient);
+          const alternatives = texteAlternatives(ingredient);
           return el("li", { class: "ingredient" },
             el("span", { class: "ingredient__quantite" }, parties.quantite),
             el("span", { class: "ingredient__nom" }, parties.nom,
-              parties.precision && el("small", { class: "ingredient__precision" }, parties.precision)));
+              parties.precision && el("small", { class: "ingredient__precision" }, parties.precision),
+              alternatives && el("small", { class: "ingredient__alternatives" }, `⇄ ${alternatives}`)));
         })))));
     afficherBoutonListe();
   }

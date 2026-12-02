@@ -150,6 +150,14 @@ Lors d'une synchronisation, les lignes ajoutées sur le téléphone et sur GitHu
 | `nom` | Nom de l'ingrédient, au singulier et sans précision : `oignon`, `farine`, `beurre`. |
 | `precision` | Facultatif : `émincé`, `mou`, `bio`… |
 | `groupe` | Facultatif : sous-partie de la recette (`Pâte`, `Garniture`…). |
+| `alternatives` | Facultatif : ingrédients que la source propose **à la place** de celui-ci (encart « Mon truc à moi », introduction…). Liste d'objets `{ "quantite", "unite", "nom", "precision" }`, mêmes règles qu'un ingrédient. Sans quantité, l'alternative remplace la même quantité. Un ajout facultatif (« on peut ajouter de la harissa ») n'est pas une alternative. |
+
+Exemple d'alternatives, affichées sous l'ingrédient (« ⇄ ou ricotta (bonne), sérac ou brousse (fermière) ») et ignorées par la liste de courses :
+
+```json
+{ "quantite": 500, "unite": "g", "nom": "brocciu", "precision": "bien frais", "groupe": null,
+  "alternatives": [{ "nom": "ricotta", "precision": "bonne" }, { "nom": "sérac" }, { "nom": "brousse", "precision": "fermière" }] }
+```
 
 Unités autorisées : `g`, `kg`, `ml`, `cl`, `l`, `c. à café`, `c. à soupe`, `pincée`, `gousse`, `tranche`, `botte`, `brin`, `feuille`, `boîte`, `sachet`.
 

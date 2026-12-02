@@ -2366,6 +2366,13 @@ body[data-ecran="recette"] .vue {
   font-size: 12px;
 }
 
+/* Ingrédients de remplacement, sous la précision. */
+.ingredient__alternatives {
+  color: var(--texte-doux);
+  font-size: 12px;
+  font-style: italic;
+}
+
 /* « Pour 6 personnes » et le réglage − 6 + dans une boîte blanche. */
 .portions {
   justify-content: space-between;

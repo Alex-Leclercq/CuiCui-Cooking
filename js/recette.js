@@ -278,6 +278,21 @@ export function partiesIngredient({ quantite, unite, nom = "", precision = null,
   return { ...parties, precision: typeof precision === "string" && precision.trim() ? precision : null };
 }
 
+// Ingrédients de remplacement proposés par la source (champ facultatif « alternatives ») :
+// [ricotta, sérac, brousse (fermière)] → « ou ricotta, sérac ou brousse (fermière) ». Sans quantité, une
+// alternative remplace la même quantité que l'ingrédient. null s'il n'y en a pas.
+export function texteAlternatives(ingredient) {
+  const alternatives = (Array.isArray(ingredient?.alternatives) ? ingredient.alternatives : [])
+    .filter((alternative) => typeof alternative?.nom === "string" && alternative.nom.trim())
+    .map((alternative) => {
+      const texte = formaterIngredient({ ...alternative, nom: alternative.nom.trim() });
+      return alternative.quantite == null ? texte.charAt(0).toLowerCase() + texte.slice(1) : texte;
+    });
+  if (!alternatives.length) return null;
+  const derniere = alternatives.pop();
+  return `ou ${alternatives.length ? `${alternatives.join(", ")} ou ` : ""}${derniere}`;
+}
+
 // ---- Ajustement des portions ----
 // Les quantités sont recalculées puis arrondies à ce qui se mesure en cuisine.
 // Les quantités citées dans les étapes (texte libre) ne sont pas modifiées.
@@ -332,7 +347,10 @@ export function ingredientsPour(recette, personnes) {
     const precision = typeof ajuste.precision === "string" && /\d/.test(ajuste.precision)
       ? `${ajuste.precision}, recette pour ${origine}`
       : ajuste.precision;
-    return { ...ajuste, precision };
+    const alternatives = Array.isArray(ajuste.alternatives)
+      ? ajuste.alternatives.map((alternative) => ajusterIngredient(alternative, personnes / origine))
+      : ajuste.alternatives;
+    return { ...ajuste, precision, alternatives };
   });
 }
 
@@ -392,7 +410,11 @@ export function recetteEnTexte(recette, personnes = recette.portions) {
   lignes.push("", "INGRÉDIENTS");
   for (const groupe of grouperIngredients(ingredientsPour(recette, personnes))) {
     if (groupe.nom) lignes.push(`${groupe.nom} :`);
-    for (const ingredient of groupe.ingredients) lignes.push(`• ${formaterIngredient(ingredient)}`);
+    for (const ingredient of groupe.ingredients) {
+      lignes.push(`• ${formaterIngredient(ingredient)}`);
+      const alternatives = texteAlternatives(ingredient);
+      if (alternatives) lignes.push(`   ${alternatives}`);
+    }
   }
 
   lignes.push("", "PRÉPARATION");
