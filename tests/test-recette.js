@@ -4,7 +4,7 @@
 import {
   ajusterIngredient, classerRecettes, formaterDuree, formaterIngredient, formaterInfos, formaterModification,
   formaterSource, grouperIngredients, ingredientsPour, lireStatut, majuscule, modifier, partiesIngredient, recetteEnTexte,
-  trierParPage,
+  texteAlternatives, trierParPage,
 } from "../js/recette.js";
 
 function egal(obtenu, attendu) {
@@ -34,6 +34,24 @@ const exemple = {
 };
 
 const tests = {
+  "Alternatives : liste lisible, avec ou sans quantité"() {
+    const brocciu = { ...ingredient(500, "g", "brocciu", "bien frais"), alternatives: [
+      { nom: "ricotta", precision: "bonne" }, { nom: "sérac" }, { nom: "brousse", precision: "fermière" }] };
+    egal(texteAlternatives(brocciu), "ou ricotta (bonne), sérac ou brousse (fermière)");
+    egal(texteAlternatives({ ...ingredient(1, null, "gousse de vanille"), alternatives: [ingredient(1, "c. à café", "reine-des-prés", "séchée")] }),
+      "ou 1 c. à café de reine-des-prés (séchée)");
+    egal(texteAlternatives(ingredient(10, "g", "beurre")), null);
+    egal(texteAlternatives({ ...ingredient(10, "g", "beurre"), alternatives: [{ nom: " " }] }), null);
+  },
+
+  "Alternatives : quantités recalculées avec les portions, ligne dans le partage"() {
+    const recette = { ...exemple, portions: 4, ingredients: [
+      { ...ingredient(200, "g", "parmesan"), alternatives: [ingredient(300, "g", "thon", "en conserve"), { nom: "pecorino" }] }] };
+    egal(texteAlternatives(ingredientsPour(recette, 2)[0]), "ou 150 g de thon (en conserve) ou pecorino");
+    const texte = recetteEnTexte(recette);
+    if (!texte.includes("• 200 g de parmesan\n   ou 300 g de thon (en conserve) ou pecorino")) throw new Error(texte);
+  },
+
   "Statut : les cinq valeurs, « Pas testée » par défaut"() {
     for (const valeur of ["pas-testee", "a-essayer", "favorite", "bonne", "pas-pour-moi"]) egal(lireStatut({ statut: valeur }), valeur);
     egal(lireStatut({}), "pas-testee");
